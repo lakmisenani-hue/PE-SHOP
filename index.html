@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#C8531A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PE Shop">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="PE Shop">
+  <meta name="msapplication-TileColor" content="#C8531A">
+  <meta name="msapplication-TileImage" content="icons/icon-144x144.png">
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="icons/icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96x96.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-72x72.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polonnaruwa Express — Shop Owner</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --primary:#C8531A;--primary-light:#F5E8E0;--primary-dark:#9B3D10;
+  --accent:#2B7A4B;--accent-light:#E0F0E8;
+  --warning:#D4820A;--warning-light:#FDF3E0;
+  --danger:#C0392B;--danger-light:#FDEAEA;
+  --app-bg:#F5F0E8;--card-bg:#FFFDF8;
+  --nav-bg:#1C120A;--nav-text:#E8D8C0;
+  --text-primary:#1A1208;--text-secondary:#6B5B45;--text-hint:#A89880;
+  --border:rgba(120,90,60,0.15);--border-strong:rgba(120,90,60,0.35);
+  --shadow:0 2px 16px rgba(100,60,20,0.1);--shadow-lg:0 12px 48px rgba(100,60,20,0.18);
+  --radius:16px;--radius-sm:10px;--sidebar-w:240px;
+}
+html,body{height:100%;font-family:'Nunito','Noto Sans Sinhala',sans-serif;background:var(--app-bg);color:var(--text-primary);overflow-x:hidden;}
+
+/* =====================================================================
+   OTP / LOGIN STYLES
+   ===================================================================== */
+#loginPage{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;position:fixed;inset:0;z-index:9999;background:var(--app-bg);
+  transition:opacity .4s,transform .4s;
+}
+#loginPage.hide{opacity:0;pointer-events:none;transform:scale(.97);}
+#loginPage::before{content:'';position:fixed;width:600px;height:600px;border-radius:50%;background:var(--primary-light);top:-200px;right:-200px;z-index:0;opacity:0.5;}
+#loginPage::after{content:'';position:fixed;width:400px;height:400px;border-radius:50%;background:var(--accent-light);bottom:-150px;left:-150px;z-index:0;opacity:0.4;}
+
+.login-card{background:var(--card-bg);border-radius:20px;padding:40px 36px;width:100%;max-width:440px;box-shadow:var(--shadow-lg);border:0.5px solid var(--border);position:relative;z-index:1;animation:slideUp .4s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+.brand{text-align:center;margin-bottom:28px;}
+.brand-icon{width:64px;height:64px;background:var(--primary);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px;}
+.brand-tag{font-size:11px;color:var(--primary);font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.brand-name{font-size:22px;font-weight:900;color:var(--text-primary);}
+.brand-sub{font-size:13px;color:var(--text-hint);margin-top:3px;font-weight:600;}
+
+.progress-dots{display:flex;justify-content:center;gap:8px;margin-bottom:24px;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border-strong);transition:all .3s;}
+.dot.active{background:var(--primary);width:24px;border-radius:4px;}
+.dot.done{background:var(--accent);}
+
+.lstep{display:none;animation:fadeIn .3s ease;}
+.lstep.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateX(8px);}to{opacity:1;transform:translateX(0);}}
+
+.step-title{font-size:18px;font-weight:900;margin-bottom:5px;}
+.step-sub{font-size:13px;color:var(--text-hint);margin-bottom:22px;line-height:1.6;font-weight:600;}
+.step-sub strong{color:var(--text-secondary);}
+
+.config-box{background:var(--nav-bg);border-radius:var(--radius-sm);padding:14px;margin-bottom:18px;}
+.config-title{font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.config-input{width:100%;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:9px 12px;font-size:13px;font-family:inherit;color:white;background:rgba(255,255,255,0.07);outline:none;margin-bottom:7px;transition:border .2s;}
+.config-input:focus{border-color:var(--primary);}
+.config-input::placeholder{color:rgba(255,255,255,0.28);}
+.config-note{font-size:11px;color:rgba(255,255,255,0.38);line-height:1.6;}
+.config-note a{color:var(--primary);text-decoration:none;font-weight:700;}
+
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.role-card{border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);padding:16px 12px;text-align:center;cursor:pointer;transition:all .2s;background:var(--app-bg);}
+.role-card:hover{border-color:var(--primary);background:var(--primary-light);}
+.role-card.selected{border-color:var(--primary);background:var(--primary-light);box-shadow:0 0 0 3px rgba(200,83,26,0.12);}
+.role-icon{font-size:26px;margin-bottom:6px;}
+.role-name{font-size:13px;font-weight:800;}
+.role-sub-text{font-size:11px;color:var(--text-hint);margin-top:2px;}
+
+.lform-group{margin-bottom:16px;}
+.lform-label{font-size:11px;font-weight:800;color:var(--text-hint);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px;display:block;}
+.linput-wrap{position:relative;}
+.lform-input{width:100%;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);padding:13px 15px;font-size:15px;font-family:inherit;color:var(--text-primary);background:var(--app-bg);outline:none;transition:border .2s,box-shadow .2s;}
+.lform-input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(200,83,26,0.1);}
+.lform-input.lerror{border-color:var(--danger);}
+.input-prefix{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:700;color:var(--text-secondary);}
+.lform-input.has-prefix{padding-left:48px;}
+
+.otp-grid{display:flex;gap:9px;justify-content:center;margin-bottom:6px;}
+.otp-box{width:52px;height:58px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);text-align:center;font-size:24px;font-weight:900;font-family:inherit;color:var(--text-primary);background:var(--app-bg);outline:none;transition:all .2s;}
+.otp-box:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(200,83,26,0.1);background:var(--card-bg);}
+.otp-box.filled{border-color:var(--accent);background:var(--accent-light);}
+.otp-box.error-box{border-color:var(--danger);background:var(--danger-light);animation:shake .3s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+
+.otp-timer-row{text-align:center;font-size:13px;color:var(--text-hint);margin-bottom:16px;font-weight:600;}
+.otp-timer-row span{color:var(--primary);font-weight:800;}
+.resend-btn{background:none;border:none;color:var(--primary);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline;}
+.resend-btn:disabled{color:var(--text-hint);text-decoration:none;cursor:default;}
+
+.lbtn{width:100%;border:none;border-radius:var(--radius-sm);padding:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .1s;}
+.lbtn:active{transform:scale(.98);}
+.lbtn:disabled{opacity:.5;cursor:not-allowed;}
+.lbtn-primary{background:var(--primary);color:white;}
+.lbtn-primary:hover:not(:disabled){background:var(--primary-dark);}
+.lbtn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary);margin-top:10px;}
+.lbtn-loading{position:relative;color:transparent!important;}
+.lbtn-loading::after{content:'';position:absolute;width:18px;height:18px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+.lmsg{padding:11px 13px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;margin-bottom:14px;display:none;}
+.lmsg.show{display:block;}
+.lmsg-error{background:var(--danger-light);color:var(--danger);}
+.lmsg-success{background:var(--accent-light);color:var(--accent);}
+.lmsg-info{background:var(--primary-light);color:var(--primary);}
+
+.success-center{text-align:center;padding:16px 0;}
+.success-circle{width:76px;height:76px;background:var(--accent-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 18px;animation:popIn .4s ease;}
+@keyframes popIn{0%{transform:scale(0);}70%{transform:scale(1.1);}100%{transform:scale(1);}}
+.success-title{font-size:21px;font-weight:900;color:var(--accent);margin-bottom:6px;}
+.success-sub{font-size:13px;color:var(--text-hint);line-height:1.6;}
+.user-pill{display:inline-flex;align-items:center;gap:8px;background:var(--app-bg);border:0.5px solid var(--border);border-radius:30px;padding:7px 14px;margin:14px 0;font-size:13px;font-weight:700;}
+
+.lback-btn{display:flex;align-items:center;gap:5px;background:none;border:none;color:var(--text-hint);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:18px;padding:0;}
+.lback-btn:hover{color:var(--text-primary);}
+
+@media(max-width:480px){
+  .login-card{padding:26px 18px;}
+  .otp-box{width:44px;height:52px;font-size:20px;}
+}
+
+/* =====================================================================
+   MAIN APP STYLES
+   ===================================================================== */
+#appPage{display:none;height:100vh;}
+#appPage.show{display:flex;flex-direction:column;}
+
+/* App layout when visible */
+.app-layout{display:flex;height:100vh;overflow:hidden;width:100%;}
+.sidebar{width:var(--sidebar-w);background:var(--nav-bg);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;z-index:100;}
+.sidebar-brand{padding:26px 20px 18px;border-bottom:0.5px solid rgba(255,255,255,0.08);}
+.s-brand-tag{font-size:10px;color:var(--primary);font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.s-brand-name{font-size:17px;font-weight:900;color:var(--nav-text);line-height:1.2;}
+.s-shop-name{font-size:13px;color:rgba(255,255,255,0.45);margin-top:4px;font-weight:600;}
+
+.sidebar-status{margin:14px;background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.12);border-radius:var(--radius-sm);padding:11px 13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.status-info{display:flex;align-items:center;gap:8px;}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 6px #22C55E;transition:all .3s;}
+.status-dot.closed{background:#EF4444;box-shadow:0 0 6px #EF4444;}
+.status-text{font-size:13px;font-weight:700;color:var(--nav-text);}
+.toggle{width:38px;height:20px;background:#22C55E;border-radius:10px;position:relative;transition:background .3s;}
+.toggle.off{background:#555;}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:2px;right:2px;transition:right .3s;box-shadow:0 1px 3px rgba(0,0,0,0.3);}
+.toggle.off::after{right:20px;}
+
+.sidebar-nav{padding:10px 10px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--radius-sm);cursor:pointer;margin-bottom:2px;color:rgba(255,255,255,0.5);font-size:14px;font-weight:700;transition:all .2s;border:none;background:none;width:100%;text-align:left;font-family:inherit;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:var(--nav-text);}
+.nav-item.active{background:var(--primary);color:white;}
+.nav-icon{font-size:17px;width:22px;text-align:center;}
+.nav-badge{background:white;color:var(--primary);font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;margin-left:auto;}
+.nav-item.active .nav-badge{background:rgba(255,255,255,0.3);color:white;}
+
+.sidebar-footer{padding:14px;border-top:0.5px solid rgba(255,255,255,0.08);}
+.sidebar-user{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:var(--radius-sm);}
+.s-avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.s-user-name{font-size:13px;font-weight:800;color:var(--nav-text);}
+.s-user-role{font-size:11px;color:rgba(255,255,255,0.4);}
+.logout-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);padding:9px 13px;color:rgba(255,255,255,0.5);font-size:13px;font-weight:600;cursor:pointer;width:100%;font-family:inherit;transition:all .2s;}
+.logout-btn:hover{background:var(--danger-light);color:var(--danger);}
+.printer-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);padding:9px 13px;color:rgba(255,255,255,0.5);font-size:13px;font-weight:600;cursor:pointer;width:100%;font-family:inherit;transition:all .2s;margin-top:6px;}
+.printer-btn:hover{background:rgba(255,255,255,0.1);color:var(--nav-text);}
+
+.main-content{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.top-bar{background:var(--card-bg);border-bottom:0.5px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.top-bar-title{font-size:19px;font-weight:800;}
+.top-bar-date{font-size:12px;color:var(--text-hint);font-weight:600;}
+.top-bar-right{display:flex;align-items:center;gap:10px;}
+.shop-pill{display:flex;align-items:center;gap:8px;background:var(--app-bg);border:0.5px solid var(--border);border-radius:30px;padding:7px 14px;cursor:pointer;font-family:inherit;}
+.shop-pill-text{font-size:13px;font-weight:700;}
+.notif-bell{width:38px;height:38px;border-radius:var(--radius-sm);background:var(--primary-light);border:none;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;position:relative;}
+.bell-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--primary);border-radius:50%;font-size:9px;font-weight:800;color:white;display:flex;align-items:center;justify-content:center;}
+.content-scroll{flex:1;overflow-y:auto;padding:22px 26px;}
+
+.screen{display:none;}.screen.active{display:block;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px;}
+.stat-card{background:var(--card-bg);border-radius:var(--radius);padding:16px 18px;border:0.5px solid var(--border);box-shadow:var(--shadow);}
+.stat-label{font-size:11px;color:var(--text-hint);font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:5px;}
+.stat-value{font-size:26px;font-weight:900;line-height:1;}
+.stat-value.money{font-size:20px;color:var(--accent);}
+.stat-value.warn{font-size:20px;color:var(--warning);}
+.stat-value.zero{color:var(--text-hint);}
+.stat-sub{font-size:11px;color:var(--text-hint);margin-top:5px;font-weight:600;}
+
+.two-col{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-bottom:22px;}
+.section-heading{font-size:12px;font-weight:800;color:var(--text-hint);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:13px;display:flex;align-items:center;gap:8px;}
+.count-badge{background:var(--primary);color:white;font-size:11px;padding:2px 8px;border-radius:20px;letter-spacing:0;}
+
+.new-order-card{background:var(--primary);border-radius:var(--radius);padding:18px;margin-bottom:13px;animation:pulse-shadow 2s infinite;}
+@keyframes pulse-shadow{0%,100%{box-shadow:0 0 0 0 rgba(200,83,26,.4);}50%{box-shadow:0 0 0 10px rgba(200,83,26,0);}}
+.notif-top{display:flex;align-items:center;gap:11px;margin-bottom:13px;}
+.notif-icon-box{width:42px;height:42px;background:rgba(255,255,255,.2);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.notif-title{color:white;font-size:16px;font-weight:900;}
+.notif-sub{color:rgba(255,255,255,.72);font-size:12px;margin-top:2px;}
+.notif-body{background:rgba(255,255,255,.15);border-radius:9px;padding:11px 13px;margin-bottom:13px;color:white;font-size:13px;line-height:1.9;}
+.notif-total{color:white;font-weight:800;font-size:16px;margin-bottom:13px;display:flex;justify-content:space-between;}
+.notif-total-label{font-size:12px;font-weight:600;opacity:.72;}
+.notif-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.abtn-accept{background:white;color:var(--accent);border-radius:11px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;border:none;font-family:inherit;}
+.abtn-reject{background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3);border-radius:11px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;}
+
+.order-card{background:var(--card-bg);border-radius:var(--radius);padding:15px 17px;border:0.5px solid var(--border);box-shadow:var(--shadow);margin-bottom:11px;}
+.order-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;}
+.order-id{font-weight:800;font-size:14px;}
+.order-time{font-size:11px;color:var(--text-hint);margin-top:2px;}
+.order-customer{font-size:13px;color:var(--text-secondary);margin-bottom:9px;}
+.order-amount{font-size:14px;font-weight:800;color:var(--accent);}
+.abadge{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:800;}
+.badge-new{background:var(--primary-light);color:var(--primary);}
+.badge-prep{background:var(--warning-light);color:var(--warning);}
+.badge-ready{background:var(--accent-light);color:var(--accent);}
+.progress-bar{display:flex;gap:5px;margin-bottom:11px;}
+.progress-step{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.progress-step.done{background:var(--accent);}
+.progress-step.active{background:var(--warning);}
+
+.chart-card{background:var(--card-bg);border-radius:var(--radius);padding:18px;border:0.5px solid var(--border);box-shadow:var(--shadow);margin-bottom:18px;}
+.chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.chart-title{font-size:13px;font-weight:800;}
+.period-tabs{display:flex;background:var(--app-bg);border-radius:7px;padding:2px;gap:2px;}
+.period-tab{padding:4px 12px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;color:var(--text-hint);border:none;background:transparent;font-family:inherit;transition:all .2s;}
+.period-tab.active{background:var(--card-bg);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.bar-chart{display:flex;align-items:flex-end;gap:7px;height:110px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;}
+.bar{width:100%;border-radius:5px 5px 0 0;background:var(--primary-light);min-height:4px;}
+.bar.today{background:var(--primary);}
+.bar-label{font-size:10px;color:var(--text-hint);font-weight:700;}
+.bar-label.today-label{color:var(--primary);}
+.commission-strip{background:var(--warning-light);border:0.5px solid rgba(212,130,10,.3);border-radius:var(--radius);padding:15px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.commission-left .clabel{font-size:12px;color:var(--warning);font-weight:700;}
+.commission-left .camount{font-size:24px;font-weight:900;color:var(--warning);}
+.commission-left .csub{font-size:11px;color:rgba(212,130,10,.7);margin-top:2px;}
+
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px;margin-bottom:18px;}
+.product-card{background:var(--card-bg);border-radius:var(--radius);padding:13px 15px;border:0.5px solid var(--border);display:flex;align-items:center;gap:13px;box-shadow:var(--shadow);}
+.product-emoji{font-size:30px;width:52px;height:52px;background:var(--app-bg);border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.product-info{flex:1;min-width:0;}
+.product-name{font-weight:800;font-size:14px;}
+.product-price{font-size:13px;color:var(--accent);font-weight:800;margin-top:2px;}
+.product-stock-label{font-size:11px;color:var(--text-hint);margin-top:2px;}
+.product-stock-label.out{color:var(--danger);font-weight:700;}
+.mini-toggle{width:44px;height:24px;border-radius:12px;background:var(--accent);position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;}
+.mini-toggle.off{background:#C8BFB4;}
+.mini-toggle::after{content:'';position:absolute;width:18px;height:18px;background:white;border-radius:50%;top:3px;right:3px;transition:right .3s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.mini-toggle.off::after{right:22px;}
+.add-product-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--primary-light);border:1.5px dashed var(--primary);border-radius:var(--radius);padding:17px;cursor:pointer;color:var(--primary);font-weight:800;font-size:14px;font-family:inherit;width:100%;margin-bottom:18px;}
+.add-product-btn:hover{background:#f0d8cc;}
+
+.rider-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:13px;margin-bottom:18px;}
+.rider-card{background:var(--card-bg);border-radius:var(--radius);padding:15px 17px;border:0.5px solid var(--border);display:flex;align-items:center;gap:13px;box-shadow:var(--shadow);}
+.rider-avatar{width:46px;height:46px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.rider-info{flex:1;}
+.rider-name{font-weight:800;font-size:14px;}
+.rider-status{font-size:12px;color:var(--accent);font-weight:700;margin-top:2px;}
+.rider-status.busy{color:var(--warning);}
+.rider-dist{font-size:11px;color:var(--text-hint);margin-top:2px;}
+.rider-actions{display:flex;gap:7px;}
+.icon-btn{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;border:none;transition:transform .1s;}
+.icon-btn:active{transform:scale(.92);}
+.icon-btn.call{background:var(--accent-light);}
+.icon-btn.msg{background:var(--primary-light);}
+
+.chat-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px;}
+.chat-box{background:var(--card-bg);border-radius:var(--radius);border:0.5px solid var(--border);overflow:hidden;box-shadow:var(--shadow);}
+.chat-header-bar{padding:13px 15px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;}
+.chat-avatar{width:32px;height:32px;border-radius:50%;background:var(--app-bg);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.chat-user-name{font-size:13px;font-weight:800;}
+.chat-user-sub{font-size:11px;color:var(--text-hint);}
+.chat-user-sub.online{color:var(--accent);font-weight:700;}
+.chat-messages{padding:13px;display:flex;flex-direction:column;gap:7px;max-height:200px;overflow-y:auto;min-height:70px;}
+.bubble{max-width:80%;padding:8px 12px;border-radius:13px;font-size:13px;line-height:1.5;}
+.bubble-in{background:var(--app-bg);color:var(--text-primary);align-self:flex-start;border-bottom-left-radius:3px;}
+.bubble-out{background:var(--primary);color:white;align-self:flex-end;border-bottom-right-radius:3px;}
+.bubble-time{font-size:10px;opacity:.55;margin-top:2px;}
+.chat-input-row{padding:9px 11px;border-top:0.5px solid var(--border);display:flex;gap:7px;align-items:center;}
+.chat-input{flex:1;border:0.5px solid var(--border);border-radius:19px;padding:8px 15px;font-size:13px;font-family:inherit;background:var(--app-bg);color:var(--text-primary);outline:none;}
+.chat-input:focus{border-color:var(--primary);}
+.send-btn{width:34px;height:34px;border-radius:50%;background:var(--primary);border:none;color:white;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+.week-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px;}
+.print-strip{background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:15px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;box-shadow:var(--shadow);}
+
+.abtn{border:none;border-radius:var(--radius-sm);padding:13px 16px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .1s;}
+.abtn:active{transform:scale(.97);}
+.abtn-primary{background:var(--primary);color:white;}
+.abtn-accent{background:var(--accent);color:white;}
+.abtn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary);}
+.abtn-full{width:100%;}
+
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-hint);}
+.empty-icon{font-size:48px;margin-bottom:12px;}
+.empty-title{font-size:15px;font-weight:800;color:var(--text-secondary);margin-bottom:5px;}
+.empty-sub{font-size:13px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-box{background:var(--card-bg);border-radius:var(--radius);padding:26px;width:100%;max-width:460px;box-shadow:var(--shadow-lg);}
+.modal-title{font-size:17px;font-weight:900;margin-bottom:18px;}
+.mform-group{margin-bottom:15px;}
+.mform-label{font-size:11px;font-weight:800;color:var(--text-hint);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:5px;display:block;}
+.mform-input{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:11px 13px;font-size:14px;font-family:inherit;color:var(--text-primary);background:var(--app-bg);outline:none;transition:border .2s;}
+.mform-input:focus{border-color:var(--primary);}
+.mform-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px;}
+
+/* MOBILE */
+.mobile-header{display:none;background:var(--nav-bg);flex-direction:column;flex-shrink:0;}
+.mobile-status-bar{padding:9px 17px 5px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:rgba(255,255,255,.55);}
+.mobile-top{padding:5px 17px 14px;display:flex;align-items:center;justify-content:space-between;}
+.mobile-brand{display:flex;flex-direction:column;}
+.mobile-brand-tag{font-size:10px;color:var(--primary);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
+.mobile-brand-name{font-size:16px;font-weight:900;color:var(--nav-text);}
+.mobile-bottom-nav{display:none;background:var(--nav-bg);padding:7px 0 env(safe-area-inset-bottom,14px);border-top:0.5px solid rgba(255,255,255,.08);flex-shrink:0;}
+.mobile-nav-grid{display:flex;}
+.mobile-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 0;border:none;background:none;font-family:inherit;}
+.mobile-nav-icon{font-size:21px;line-height:1;position:relative;display:inline-block;}
+.mobile-nav-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.4);}
+.mobile-nav-item.active .mobile-nav-label{color:var(--primary);}
+.mobile-badge{position:absolute;top:-5px;right:-8px;background:var(--primary);color:white;font-size:9px;font-weight:800;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.mobile-nav-dot{width:4px;height:4px;border-radius:50%;background:var(--primary);opacity:0;margin-top:1px;}
+.mobile-nav-item.active .mobile-nav-dot{opacity:1;}
+
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr);}.two-col{grid-template-columns:1fr;}}
+@media(max-width:768px){
+  .sidebar,.top-bar{display:none;}
+  .mobile-header{display:flex;}
+  .mobile-bottom-nav{display:block;}
+  .content-scroll{padding:13px 13px 18px;}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:9px;}
+  .stat-value{font-size:21px;}.stat-value.money,.stat-value.warn{font-size:17px;}
+  .two-col{grid-template-columns:1fr;}
+  .product-grid,.rider-grid,.chat-list{grid-template-columns:1fr;}
+  .week-summary{grid-template-columns:1fr 1fr;gap:9px;}
+  .mform-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     LOGIN PAGE
+     ================================================================ -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-icon">🛵</div>
+      <div class="brand-tag">Delivery App</div>
+      <div class="brand-name">Polonnaruwa Express</div>
+      <div class="brand-sub">Shop Owner Portal</div>
+    </div>
+    <div class="progress-dots">
+      <div class="dot active" id="dot1"></div>
+      <div class="dot" id="dot2"></div>
+      <div class="dot" id="dot3"></div>
+    </div>
+
+    <!-- STEP 1: PHONE -->
+    <div class="lstep active" id="lstep1">
+      <div class="step-title">ඇතුළු වන්න</div>
+      <div class="step-sub">ඔබේ දුරකතන අංකය ඇතුළු කරන්න</div>
+      <div class="config-box">
+        <div class="config-title">⚙️ Notify.lk API සැකසුම (Optional)</div>
+        <input class="config-input" id="apiKey" placeholder="API Key — notify.lk dashboard">
+        <input class="config-input" id="senderId" placeholder="Sender ID (default: NotifyDEMO)">
+        <div class="config-note">API key නැතිව → <strong style="color:rgba(255,255,255,0.6);">Demo Mode</strong> (OTP console.log). Real SMS: <a href="https://notify.lk" target="_blank">notify.lk</a></div>
+      </div>
+      <div class="lform-group">
+        <label class="lform-label">කාර්යභාරය</label>
+        <div class="role-grid">
+          <div class="role-card selected" id="role-shop" onclick="selectRole('shop')">
+            <div class="role-icon">🏪</div>
+            <div class="role-name">කඩේ අයිතිකාරයා</div>
+            <div class="role-sub-text">Shop Owner</div>
+          </div>
+          <div class="role-card" id="role-customer" onclick="selectRole('customer')">
+            <div class="role-icon">👤</div>
+            <div class="role-name">ගනුදෙනුකාරයා</div>
+            <div class="role-sub-text">Customer</div>
+          </div>
+        </div>
+      </div>
+      <div class="lform-group">
+        <label class="lform-label">දුරකතන අංකය</label>
+        <div class="linput-wrap">
+          <span class="input-prefix">+94</span>
+          <input class="lform-input has-prefix" id="phoneInput" type="tel" maxlength="9" placeholder="7X XXX XXXX" oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)">
+        </div>
+      </div>
+      <div class="lmsg" id="msg1e"></div>
+      <div class="lmsg" id="msg1i"></div>
+      <button class="lbtn lbtn-primary" id="sendOtpBtn" onclick="sendOTP()">📱 &nbsp; OTP Code එක යවන්න</button>
+    </div>
+
+    <!-- STEP 2: OTP -->
+    <div class="lstep" id="lstep2">
+      <button class="lback-btn" onclick="lgoBack(1)">← ආපසු</button>
+      <div class="step-title">OTP Code ඇතුළු කරන්න</div>
+      <div class="step-sub">SMS Code: <strong id="displayPhone"></strong> — expire: <strong>5 min</strong></div>
+      <div class="otp-grid">
+        <input class="otp-box" id="otp0" maxlength="1" type="tel" oninput="otpInput(this,0)" onkeydown="otpKey(event,0)">
+        <input class="otp-box" id="otp1" maxlength="1" type="tel" oninput="otpInput(this,1)" onkeydown="otpKey(event,1)">
+        <input class="otp-box" id="otp2" maxlength="1" type="tel" oninput="otpInput(this,2)" onkeydown="otpKey(event,2)">
+        <input class="otp-box" id="otp3" maxlength="1" type="tel" oninput="otpInput(this,3)" onkeydown="otpKey(event,3)">
+        <input class="otp-box" id="otp4" maxlength="1" type="tel" oninput="otpInput(this,4)" onkeydown="otpKey(event,4)">
+        <input class="otp-box" id="otp5" maxlength="1" type="tel" oninput="otpInput(this,5)" onkeydown="otpKey(event,5)">
+      </div>
+      <div class="otp-timer-row">Expire: <span id="timerCount">5:00</span></div>
+      <div style="text-align:center;margin-bottom:18px;">
+        <button class="resend-btn" id="resendBtn" onclick="resendOTP()" disabled>නැවත Code යවන්න</button>
+        <span id="resendTimer" style="font-size:13px;color:var(--text-hint);font-weight:600;"></span>
+      </div>
+      <div class="lmsg" id="msg2e"></div>
+      <div class="lmsg" id="msg2s"></div>
+      <button class="lbtn lbtn-primary" id="verifyBtn" onclick="verifyOTP()">✓ &nbsp; Verify කරන්න</button>
+    </div>
+
+    <!-- STEP 3: SUCCESS -->
+    <div class="lstep" id="lstep3">
+      <div class="success-center">
+        <div class="success-circle">✓</div>
+        <div class="success-title">සාර්ථකව Verify විය!</div>
+        <div class="success-sub">ඔබේ ගිණුම සත්‍යාපනය කෙරිණ</div>
+        <div class="user-pill"><span id="sRoleIcon">🏪</span><span id="sRoleName">කඩේ අයිතිකාරයා</span><span style="color:var(--text-hint);">|</span><span id="sPhone"></span></div>
+        <button class="lbtn lbtn-primary" onclick="launchApp()" style="margin-top:18px;">🚀 &nbsp; App එකට ඇතුළු වන්න</button>
+        <button class="lbtn lbtn-outline" onclick="resetLogin()" style="margin-top:8px;">↩ &nbsp; නැවත Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     MAIN APP PAGE
+     ================================================================ -->
+<div id="appPage">
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="s-brand-tag">Polonnaruwa Express</div>
+      <div class="s-brand-name">Shop Owner App</div>
+      <div class="s-shop-name" id="sidebarShopName">—</div>
+    </div>
+    <div class="sidebar-status" onclick="toggleShop()">
+      <div class="status-info"><div class="status-dot" id="sDot"></div><div class="status-text" id="sStatus">කඩේ විවෘතයි</div></div>
+      <div class="toggle" id="sToggle"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" id="snav-dashboard" onclick="switchScreen('dashboard')"><span class="nav-icon">🏠</span>ප්‍රධාන පුවරුව</button>
+      <button class="nav-item" id="snav-orders" onclick="switchScreen('orders')"><span class="nav-icon">📋</span>ඇණවුම් <span class="nav-badge" id="sNavBadge">0</span></button>
+      <button class="nav-item" id="snav-products" onclick="switchScreen('products')"><span class="nav-icon">📦</span>භාණ්ඩ</button>
+      <button class="nav-item" id="snav-earnings" onclick="switchScreen('earnings')"><span class="nav-icon">📊</span>ඉපයීම්</button>
+      <button class="nav-item" id="snav-riders" onclick="switchScreen('riders')"><span class="nav-icon">🏍️</span>රයිඩර්</button>
+      <button class="nav-item" id="snav-chat" onclick="switchScreen('chat')"><span class="nav-icon">💬</span>Chat</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="s-avatar" id="sAvatarIcon">🏪</div>
+        <div><div class="s-user-name" id="sUserName">—</div><div class="s-user-role" id="sUserRole">—</div></div>
+      </div>
+      <button class="printer-btn" onclick="alert('Bluetooth Printer සම්බන්ධ...')">🖨️ &nbsp; Printer සම්බන්ධ</button>
+      <button class="logout-btn" onclick="doLogout()">🔒 &nbsp; Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="mobile-header">
+      <div class="mobile-status-bar"><span id="mTime">9:41</span><span>📶 🔋</span></div>
+      <div class="mobile-top">
+        <div class="mobile-brand">
+          <span class="mobile-brand-tag">Polonnaruwa Express</span>
+          <span class="mobile-brand-name" id="mShopName">—</span>
+        </div>
+        <div class="shop-pill" onclick="toggleShop()" style="padding:6px 13px;">
+          <div class="status-dot" id="mDot"></div>
+          <span class="shop-pill-text" id="mStatus">විවෘතයි</span>
+          <div class="toggle" id="mToggle" style="width:32px;height:17px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-bar">
+      <div><div class="top-bar-title" id="topTitle">ප්‍රධාන පුවරුව</div><div class="top-bar-date" id="topDate"></div></div>
+      <div class="top-bar-right">
+        <div class="shop-pill" onclick="toggleShop()">
+          <div class="status-dot" id="tDot"></div>
+          <span class="shop-pill-text" id="tStatus">කඩේ විවෘතයි</span>
+          <div class="toggle" id="tToggle"></div>
+        </div>
+        <button class="notif-bell" onclick="switchScreen('orders')">🔔<span class="bell-badge" id="bellBadge">0</span></button>
+      </div>
+    </div>
+
+    <div class="content-scroll">
+
+      <!-- DASHBOARD -->
+      <div class="screen active" id="screen-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">අද ඇණවුම්</div><div class="stat-value zero" id="st-orders">0</div><div class="stat-sub">අද දවස</div></div>
+          <div class="stat-card"><div class="stat-label">අද ආදායම</div><div class="stat-value money zero" id="st-earn">රු. 0</div><div class="stat-sub">අද දවස</div></div>
+          <div class="stat-card"><div class="stat-label">කොමිස් (10%)</div><div class="stat-value warn zero" id="st-comm">රු. 0</div><div class="stat-sub">ගෙවීමට ඇත</div></div>
+          <div class="stat-card"><div class="stat-label">භාණ්ඩ ගණන</div><div class="stat-value zero" id="st-prods">0</div><div class="stat-sub">Catalog</div></div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="section-heading">ඇණවුම් &amp; දැනුම්දීම්</div>
+            <div id="dashOrders"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">ඇණවුම් නොමැත</div><div class="empty-sub">නව ඇණවුම් ආවාම මෙතන දිස්වෙයි</div></div></div>
+          </div>
+          <div>
+            <div class="section-heading">ඉක්මන් ක්‍රියා</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;">
+              <button onclick="switchScreen('orders')" style="background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px 12px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:7px;text-align:left;box-shadow:var(--shadow);"><span style="font-size:22px;">📋</span><span style="font-size:13px;font-weight:800;">ඇණවුම්</span></button>
+              <button onclick="switchScreen('products')" style="background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px 12px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:7px;text-align:left;box-shadow:var(--shadow);"><span style="font-size:22px;">📦</span><span style="font-size:13px;font-weight:800;">භාණ්ඩ</span></button>
+              <button onclick="switchScreen('earnings')" style="background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px 12px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:7px;text-align:left;box-shadow:var(--shadow);"><span style="font-size:22px;">📊</span><span style="font-size:13px;font-weight:800;">ඉපයීම</span></button>
+              <button onclick="switchScreen('chat')" style="background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px 12px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:7px;text-align:left;box-shadow:var(--shadow);"><span style="font-size:22px;">💬</span><span style="font-size:13px;font-weight:800;">Chat</span></button>
+            </div>
+            <div class="section-heading">ආදායම් Chart</div>
+            <div class="chart-card" style="margin-bottom:0;">
+              <div class="chart-header"><div class="chart-title">සතිය</div></div>
+              <div class="bar-chart" id="dashChart">
+                <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">සෝ</div></div>
+                <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">සඳු</div></div>
+                <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">අඟ</div></div>
+                <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">බදා</div></div>
+                <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">බ්‍රහ</div></div>
+                <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">සිකු</div></div>
+                <div class="bar-col"><div class="bar today" style="height:4px;"></div><div class="bar-label today-label">අද</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="screen" id="screen-orders">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div class="section-heading" style="margin-bottom:0;">සියලු ඇණවුම් <span class="count-badge" id="orderBadge">0</span></div>
+        </div>
+        <div id="ordersArea"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">ඇණවුම් නොමැත</div></div></div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="screen" id="screen-products">
+        <div class="section-heading">භාණ්ඩ ලැයිස්තුව</div>
+        <button class="add-product-btn" onclick="openAddProduct()">＋ &nbsp; නව භාණ්ඩයක් ඇතුළු කරන්න</button>
+        <div class="product-grid" id="productGrid"><div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📦</div><div class="empty-title">භාණ්ඩ නොමැත</div><div class="empty-sub">ඉහත button එකෙන් ඇතුළු කරන්න</div></div></div>
+        <div class="print-strip"><div><div style="font-weight:800;font-size:14px;">🖨️ &nbsp; Bluetooth Bill Printer</div><div style="font-size:12px;color:var(--text-hint);margin-top:2px;">Bill Print කිරීමේ පහසුකම</div></div><button class="abtn abtn-outline" onclick="alert('Printer සම්බන්ධ...')">සම්බන්ධ</button></div>
+      </div>
+
+      <!-- EARNINGS -->
+      <div class="screen" id="screen-earnings">
+        <div class="section-heading">ආදායම් සාරාංශය</div>
+        <div class="week-summary">
+          <div class="stat-card"><div class="stat-label">අද</div><div class="stat-value money zero" id="e-today">රු. 0</div></div>
+          <div class="stat-card"><div class="stat-label">සතිය</div><div class="stat-value money zero" id="e-week">රු. 0</div></div>
+          <div class="stat-card"><div class="stat-label">මාසය</div><div class="stat-value money zero" id="e-month">රු. 0</div></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">දිනපතා ආදායම</div></div>
+          <div class="bar-chart">
+            <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">සෝ</div></div>
+            <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">සඳු</div></div>
+            <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">අඟ</div></div>
+            <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">බදා</div></div>
+            <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">බ්‍රහ</div></div>
+            <div class="bar-col"><div class="bar" style="height:4px;"></div><div class="bar-label">සිකු</div></div>
+            <div class="bar-col"><div class="bar today" style="height:4px;"></div><div class="bar-label today-label">අද</div></div>
+          </div>
+        </div>
+        <div class="commission-strip"><div class="commission-left"><div class="clabel">Polonnaruwa Express කොමිස්</div><div class="camount" id="e-comm">රු. 0</div><div class="csub">10% — ගෙවීමට ඇත</div></div><span style="font-size:34px;">💰</span></div>
+      </div>
+
+      <!-- RIDERS -->
+      <div class="screen" id="screen-riders">
+        <div class="section-heading">ළඟ ඉන්නා රයිඩර්</div>
+        <div class="rider-grid" id="ridersArea"></div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="screen" id="screen-chat">
+        <div class="section-heading">ගනුදෙනුකාර Chat</div>
+        <div id="chatArea"><div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">Chat නොමැත</div><div class="empty-sub">ඇණවුම් ආ පසු Chat ආරම්භ වෙයි</div></div></div>
+      </div>
+
+    </div><!-- content-scroll -->
+
+    <div class="mobile-bottom-nav">
+      <div class="mobile-nav-grid">
+        <button class="mobile-nav-item active" id="mnav-dashboard" onclick="switchScreen('dashboard')"><div class="mobile-nav-icon">🏠</div><div class="mobile-nav-label">ප්‍රධාන</div><div class="mobile-nav-dot"></div></button>
+        <button class="mobile-nav-item" id="mnav-orders" onclick="switchScreen('orders')"><div class="mobile-nav-icon">📋</div><div class="mobile-nav-label">ඇණවුම්</div><div class="mobile-nav-dot"></div></button>
+        <button class="mobile-nav-item" id="mnav-products" onclick="switchScreen('products')"><div class="mobile-nav-icon">📦</div><div class="mobile-nav-label">භාණ්ඩ</div><div class="mobile-nav-dot"></div></button>
+        <button class="mobile-nav-item" id="mnav-earnings" onclick="switchScreen('earnings')"><div class="mobile-nav-icon">📊</div><div class="mobile-nav-label">ඉපයීම</div><div class="mobile-nav-dot"></div></button>
+        <button class="mobile-nav-item" id="mnav-chat" onclick="switchScreen('chat')"><div class="mobile-nav-icon">💬</div><div class="mobile-nav-label">Chat</div><div class="mobile-nav-dot"></div></button>
+      </div>
+    </div>
+  </div><!-- main-content -->
+</div><!-- app-layout -->
+</div><!-- appPage -->
+
+<!-- ADD PRODUCT MODAL -->
+<div class="modal-overlay" id="addProductModal" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-title">📦 නව භාණ්ඩයක් ඇතුළු කරන්න</div>
+    <div class="mform-group"><label class="mform-label">භාණ්ඩයේ නම</label><input class="mform-input" id="pName" placeholder="උදා: පාන්, Bread..."></div>
+    <div class="mform-row">
+      <div class="mform-group"><label class="mform-label">මිල (රු.)</label><input class="mform-input" id="pPrice" type="number" placeholder="0.00"></div>
+      <div class="mform-group"><label class="mform-label">Stock ප්‍රමාණය</label><input class="mform-input" id="pStock" type="number" placeholder="0"></div>
+    </div>
+    <div class="mform-group"><label class="mform-label">Emoji / Icon</label><input class="mform-input" id="pEmoji" placeholder="🍞 🥛 🥚 — Emoji paste කරන්න"></div>
+    <div class="modal-btns">
+      <button class="abtn abtn-outline abtn-full" onclick="document.getElementById('addProductModal').style.display='none'">අවලංගු</button>
+      <button class="abtn abtn-primary abtn-full" onclick="saveProduct()">✓ Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP MODAL (first time shop setup) -->
+<div class="modal-overlay" id="setupModal" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-title">🏪 කඩේ සැකසුම</div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:18px;line-height:1.7;">ඔබේ කඩේ App එකට configure කරන්න.</p>
+    <div class="mform-group"><label class="mform-label">කඩේ නම</label><input class="mform-input" id="setupShopName" placeholder="උදා: සනත් කඩේ"></div>
+    <div class="mform-group"><label class="mform-label">ඔබේ නම</label><input class="mform-input" id="setupOwnerName" placeholder="කඩේ අයිතිකාරයාගේ නම"></div>
+    <button class="abtn abtn-primary abtn-full" style="margin-top:8px;" onclick="saveSetup()">✓ ආරම්භ කරන්න</button>
+  </div>
+</div>
+
+<script>
+// ================================================================
+//  OTP / LOGIN STATE
+// ================================================================
+let otpCode='', phone='', loginRole='shop', timerInt=null, resendInt=null, otpExpire=0, attempts=0;
+const MAX_ATT=3;
+let lApiKey='', lSenderId='NotifyDEMO', demoMode=true;
+
+function selectRole(r){
+  loginRole=r;
+  document.getElementById('role-shop').classList.toggle('selected',r==='shop');
+  document.getElementById('role-customer').classList.toggle('selected',r==='customer');
+}
+
+async function sendOTP(){
+  clearLMsgs();
+  lApiKey=document.getElementById('apiKey').value.trim();
+  lSenderId=document.getElementById('senderId').value.trim()||'NotifyDEMO';
+  demoMode=!lApiKey;
+  const raw=document.getElementById('phoneInput').value.trim();
+  if(raw.length<9){showLMsg('msg1e','⚠️ දුරකතන අංකය නිවැරදිව ඇතුළු කරන්න (9 ඉලක්කම්)','e');return;}
+  phone='94'+raw;
+  const disp='+94 '+raw.slice(0,2)+' '+raw.slice(2,5)+' '+raw.slice(5);
+  otpCode=String(Math.floor(100000+Math.random()*900000));
+  attempts=0;
+  const btn=document.getElementById('sendOtpBtn');
+  btn.classList.add('lbtn-loading');btn.disabled=true;
+  if(demoMode){
+    await sleep(1000);
+    console.log('%c🔐 OTP (Demo): '+otpCode,'background:#C8531A;color:white;padding:8px 16px;border-radius:6px;font-size:18px;font-weight:bold;');
+    showLMsg('msg1i','🔧 Demo Mode — OTP: '+otpCode+' (Browser Console F12 → Console)','i');
+    btn.classList.remove('lbtn-loading');btn.disabled=false;
+    gotoStep2(disp);
+  } else {
+    const msg='Polonnaruwa Express - ඔබේ OTP Code: '+otpCode+'. 5 minutes valid. කිසිවෙකුට දෙන්න එපා.';
+    try{
+      const url=`https://app.notify.lk/api/v1/send?user_id=${encodeURIComponent(lApiKey.split('|')[0]||'')}&api_key=${encodeURIComponent(lApiKey)}&service_id=${encodeURIComponent(lSenderId)}&to=${phone}&message=${encodeURIComponent(msg)}`;
+      const r=await fetch(url); const d=await r.json();
+      btn.classList.remove('lbtn-loading');btn.disabled=false;
+      if(d.status==='success') gotoStep2(disp);
+      else showLMsg('msg1e','❌ SMS error: '+(d.message||'API Key නිවැරදිද?'),'e');
+    }catch(e){
+      btn.classList.remove('lbtn-loading');btn.disabled=false;
+      console.log('%c🔐 OTP (Fallback): '+otpCode,'background:#C8531A;color:white;padding:8px 16px;border-radius:6px;font-size:18px;font-weight:bold;');
+      showLMsg('msg1i','⚠️ CORS error — Demo: OTP='+otpCode+' (Console F12)','i');
+      gotoStep2(disp);
+    }
+  }
+}
+
+function gotoStep2(disp){
+  document.getElementById('displayPhone').textContent=disp;
+  otpExpire=Date.now()+5*60*1000;
+  gotoLStep(2); startTimer(); startResendTimer();
+  setTimeout(()=>document.getElementById('otp0').focus(),250);
+}
+
+function otpInput(el,idx){
+  el.value=el.value.replace(/\D/g,'').slice(-1);
+  el.classList.toggle('filled',el.value!=='');
+  el.classList.remove('error-box');
+  if(el.value&&idx<5) document.getElementById('otp'+(idx+1)).focus();
+  if(getOTP().length===6) setTimeout(verifyOTP,250);
+}
+function otpKey(e,idx){
+  if(e.key==='Backspace'&&!document.getElementById('otp'+idx).value&&idx>0){const p=document.getElementById('otp'+(idx-1));p.value='';p.classList.remove('filled');p.focus();}
+  if(e.key==='ArrowLeft'&&idx>0) document.getElementById('otp'+(idx-1)).focus();
+  if(e.key==='ArrowRight'&&idx<5) document.getElementById('otp'+(idx+1)).focus();
+}
+function getOTP(){let v='';for(let i=0;i<6;i++)v+=document.getElementById('otp'+i).value;return v;}
+function clearOTPBoxes(){for(let i=0;i<6;i++){const b=document.getElementById('otp'+i);b.value='';b.classList.remove('filled','error-box');}}
+function shakeOTP(){for(let i=0;i<6;i++)document.getElementById('otp'+i).classList.add('error-box');setTimeout(()=>{for(let i=0;i<6;i++)document.getElementById('otp'+i).classList.remove('error-box');},600);}
+
+async function verifyOTP(){
+  clearLMsgs();
+  const entered=getOTP();
+  if(entered.length<6){showLMsg('msg2e','⚠️ 6-digit code සම්පූර්ණ කරන්න','e');return;}
+  if(Date.now()>otpExpire){showLMsg('msg2e','⏰ OTP expire. නැවත Code ගන්න.','e');clearOTPBoxes();return;}
+  const btn=document.getElementById('verifyBtn');
+  btn.classList.add('lbtn-loading');btn.disabled=true;
+  await sleep(700);
+  if(entered===otpCode){
+    clearTimer(); btn.classList.remove('lbtn-loading');
+    showSuccess();
+  } else {
+    attempts++;
+    btn.classList.remove('lbtn-loading');btn.disabled=false;
+    shakeOTP();
+    if(attempts>=MAX_ATT){showLMsg('msg2e','❌ උත්සාහ '+MAX_ATT+'ක් ඉවරයි. නැවත Code ගන්න.','e');clearOTPBoxes();clearTimer();document.getElementById('resendBtn').disabled=false;document.getElementById('resendTimer').textContent='';}
+    else{showLMsg('msg2e','❌ Code වැරදියි. තවත් '+( MAX_ATT-attempts)+' ක් ඉත.','e');clearOTPBoxes();document.getElementById('otp0').focus();}
+  }
+}
+
+async function resendOTP(){
+  clearLMsgs();clearOTPBoxes();
+  otpCode=String(Math.floor(100000+Math.random()*900000));
+  attempts=0; otpExpire=Date.now()+5*60*1000;
+  document.getElementById('resendBtn').disabled=true;
+  if(demoMode||!lApiKey){
+    console.log('%c🔐 Resend OTP: '+otpCode,'background:#2B7A4B;color:white;padding:8px 16px;border-radius:6px;font-size:18px;font-weight:bold;');
+    showLMsg('msg2s','✓ Demo: නව OTP = '+otpCode+' (Console)','s');
+  } else {
+    const msg='Polonnaruwa Express - නව OTP: '+otpCode+'. 5 min valid.';
+    try{const url=`https://app.notify.lk/api/v1/send?user_id=${encodeURIComponent(lApiKey.split('|')[0]||'')}&api_key=${encodeURIComponent(lApiKey)}&service_id=${encodeURIComponent(lSenderId)}&to=${phone}&message=${encodeURIComponent(msg)}`;await fetch(url);showLMsg('msg2s','✓ නව OTP SMS!','s');}catch(e){showLMsg('msg2s','✓ Demo fallback: '+otpCode,'s');}
+  }
+  clearTimer();startTimer();startResendTimer();
+  document.getElementById('otp0').focus();
+}
+
+function startTimer(){
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    const rem=Math.max(0,otpExpire-Date.now());
+    const m=Math.floor(rem/60000),s=Math.floor((rem%60000)/1000);
+    const el=document.getElementById('timerCount');
+    el.textContent=m+':'+String(s).padStart(2,'0');
+    if(rem===0){clearInterval(timerInt);el.textContent='Expired';el.style.color='var(--danger)';}
+  },1000);
+}
+function startResendTimer(){
+  clearInterval(resendInt);let s=60;
+  document.getElementById('resendTimer').textContent=' ('+s+'s)';
+  resendInt=setInterval(()=>{s--;if(s<=0){clearInterval(resendInt);document.getElementById('resendBtn').disabled=false;document.getElementById('resendTimer').textContent='';}else document.getElementById('resendTimer').textContent=' ('+s+'s)';},1000);
+}
+function clearTimer(){clearInterval(timerInt);}
+
+function showSuccess(){
+  const icons={shop:'🏪',customer:'👤'};
+  const names={shop:'කඩේ අයිතිකාරයා',customer:'ගනුදෙනුකාරයා'};
+  const raw=document.getElementById('phoneInput').value.trim();
+  document.getElementById('sRoleIcon').textContent=icons[loginRole];
+  document.getElementById('sRoleName').textContent=names[loginRole];
+  document.getElementById('sPhone').textContent='+94 '+raw.slice(0,2)+' '+raw.slice(2,5)+' '+raw.slice(5);
+  gotoLStep(3);
+  sessionStorage.setItem('peSession',JSON.stringify({phone,role:loginRole,loginTime:new Date().toISOString()}));
+}
+
+function launchApp(){
+  document.getElementById('loginPage').classList.add('hide');
+  setTimeout(()=>{
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('appPage').classList.add('show');
+    initApp();
+  },400);
+}
+
+function resetLogin(){
+  clearTimer();clearInterval(resendInt);clearLMsgs();clearOTPBoxes();
+  document.getElementById('phoneInput').value='';
+  gotoLStep(1);
+}
+
+function doLogout(){
+  if(!confirm('Logout වෙන්නද?')) return;
+  sessionStorage.removeItem('peSession');
+  document.getElementById('appPage').classList.remove('show');
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('loginPage').classList.remove('hide');
+  resetLogin();
+}
+
+function gotoLStep(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('lstep'+i).classList.toggle('active',i===n);
+    const d=document.getElementById('dot'+i);
+    if(i<n){d.classList.add('done');d.classList.remove('active');}
+    else if(i===n){d.classList.add('active');d.classList.remove('done');}
+    else{d.classList.remove('active','done');}
+  });
+}
+function lgoBack(n){clearLMsgs();clearOTPBoxes();clearTimer();clearInterval(resendInt);gotoLStep(n);}
+
+function showLMsg(id,msg,type){const el=document.getElementById(id);el.textContent=msg;el.className='lmsg show lmsg-'+(type==='e'?'error':type==='s'?'success':'info');}
+function clearLMsgs(){['msg1e','msg1i','msg2e','msg2s'].forEach(id=>{const el=document.getElementById(id);if(el){el.className='lmsg';el.textContent='';}}); }
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// ================================================================
+//  APP STATE
+// ================================================================
+let appState={shopOpen:true,shopName:'',ownerName:'',products:[],orders:[]};
+const screenTitles={dashboard:'ප්‍රධාන පුවරුව',orders:'ඇණවුම්',products:'භාණ්ඩ ලැයිස්තුව',earnings:'ඉපයීම් හා ගෙවීම්',riders:'රයිඩර් කළමනාකරණය',chat:'ගනුදෙනුකාර Chat'};
+
+function saveApp(){localStorage.setItem('peShopData',JSON.stringify(appState));}
+
+function initApp(){
+  const saved=localStorage.getItem('peShopData');
+  if(saved) appState=JSON.parse(saved);
+
+  // Fill user info from session
+  const sess=JSON.parse(sessionStorage.getItem('peSession')||'{}');
+  const roleNames={shop:'කඩේ අයිතිකාරයා',customer:'ගනුදෙනුකාරයා'};
+  const roleIcons={shop:'🏪',customer:'👤'};
+  const r=sess.role||'shop';
+  document.getElementById('sAvatarIcon').textContent=roleIcons[r];
+  document.getElementById('sUserName').textContent=sess.phone?'+'+sess.phone:'User';
+  document.getElementById('sUserRole').textContent=roleNames[r]||'';
+
+  // First time setup
+  if(!appState.shopName){
+    document.getElementById('setupModal').style.display='flex';
+  } else {
+    applyShopName();
+    renderAll();
+  }
+  updateClock();setInterval(updateClock,30000);
+  updateDate();
+}
+
+function saveSetup(){
+  const n=document.getElementById('setupShopName').value.trim();
+  if(!n){document.getElementById('setupShopName').focus();return;}
+  appState.shopName=n;
+  appState.ownerName=document.getElementById('setupOwnerName').value.trim();
+  saveApp();
+  document.getElementById('setupModal').style.display='none';
+  applyShopName();renderAll();
+}
+
+function applyShopName(){
+  const n=appState.shopName||'—';
+  document.getElementById('sidebarShopName').textContent=n;
+  document.getElementById('mShopName').textContent=n;
+}
+
+function updateClock(){const now=new Date();document.getElementById('mTime').textContent=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');}
+function updateDate(){const days=['ඉරිදා','සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා'];const months=['ජනවාරි','පෙබරවාරි','මාර්තු','අප්‍රේල්','මැයි','ජූනි','ජූලි','අගෝස්තු','සැප්තැම්බර්','ඔක්තෝබර්','නොවැම්බර්','දෙසැම්බර්'];const now=new Date();document.getElementById('topDate').textContent=now.getFullYear()+' '+months[now.getMonth()]+' '+now.getDate()+', '+days[now.getDay()];}
+
+function switchScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const sn=document.getElementById('snav-'+name);if(sn)sn.classList.add('active');
+  document.querySelectorAll('.mobile-nav-item').forEach(n=>n.classList.remove('active'));
+  const mn=document.getElementById('mnav-'+name);if(mn)mn.classList.add('active');
+  document.getElementById('topTitle').textContent=screenTitles[name]||'';
+  document.querySelector('.content-scroll').scrollTop=0;
+}
+
+function toggleShop(){
+  appState.shopOpen=!appState.shopOpen;saveApp();updateShopUI();
+}
+function updateShopUI(){
+  const o=appState.shopOpen;
+  ['sDot','mDot','tDot'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('closed',!o);});
+  const lbl={sStatus:o?'කඩේ විවෘතයි':'කඩේ වසා ඇත',mStatus:o?'විවෘතයි':'වසා ඇත',tStatus:o?'කඩේ විවෘතයි':'කඩේ වසා ඇත'};
+  Object.entries(lbl).forEach(([id,t])=>{const el=document.getElementById(id);if(el)el.textContent=t;});
+  ['sToggle','mToggle','tToggle'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('off',!o);});
+}
+
+function openAddProduct(){['pName','pPrice','pStock','pEmoji'].forEach(id=>document.getElementById(id).value='');document.getElementById('addProductModal').style.display='flex';setTimeout(()=>document.getElementById('pName').focus(),80);}
+function saveProduct(){
+  const name=document.getElementById('pName').value.trim();
+  const price=parseFloat(document.getElementById('pPrice').value)||0;
+  const stock=parseInt(document.getElementById('pStock').value)||0;
+  const emoji=document.getElementById('pEmoji').value.trim()||'📦';
+  if(!name){document.getElementById('pName').focus();return;}
+  appState.products.push({id:Date.now(),name,price,stock,inStock:stock>0,emoji});
+  saveApp();document.getElementById('addProductModal').style.display='none';
+  renderProducts();updateStats();
+}
+function toggleProductStock(id){const p=appState.products.find(p=>p.id===id);if(p){p.inStock=!p.inStock;saveApp();renderProducts();}}
+function renderProducts(){
+  const g=document.getElementById('productGrid');
+  if(!appState.products.length){g.innerHTML='<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📦</div><div class="empty-title">භාණ්ඩ නොමැත</div><div class="empty-sub">ඉහත button එකෙන් ඇතුළු කරන්න</div></div>';return;}
+  g.innerHTML=appState.products.map(p=>`<div class="product-card"><div class="product-emoji">${p.emoji}</div><div class="product-info"><div class="product-name">${p.name}</div><div class="product-price">රු. ${p.price.toFixed(2)}</div><div class="product-stock-label ${!p.inStock?'out':''}">${!p.inStock?'Stock ඉවරයි!':'Stock: '+p.stock}</div></div><div class="mini-toggle ${!p.inStock?'off':''}" onclick="toggleProductStock(${p.id})"></div></div>`).join('');
+}
+
+function renderOrders(){
+  const active=appState.orders.filter(o=>o.status!=='completed');
+  const cnt=active.length;
+  ['orderBadge','sNavBadge','bellBadge'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=cnt;});
+  const emptyHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">ඇණවුම් නොමැත</div></div>';
+  if(!cnt){['dashOrders','ordersArea'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=emptyHTML;});return;}
+  let html='';
+  active.filter(o=>o.status==='new').forEach(o=>{
+    html+=`<div class="new-order-card"><div class="notif-top"><div class="notif-icon-box">🛒</div><div><div class="notif-title">නව ඇණවුමක්!</div><div class="notif-sub">${o.customer} &nbsp;•&nbsp; #ORD-${o.id}</div></div></div><div class="notif-body">${o.items.map(i=>`${i.emoji} ${i.name} ×${i.qty} — රු.${i.total}`).join('<br>')}</div><div class="notif-total"><span class="notif-total-label">මුළු</span><span>රු. ${o.total}</span></div><div class="notif-btns"><button class="abtn-accept" onclick="acceptOrd(${o.id})">✓ භාරගන්න</button><button class="abtn-reject" onclick="rejectOrd(${o.id})">✕ ප්‍රතික්ෂේප</button></div></div>`;
+  });
+  active.filter(o=>o.status!=='new').forEach(o=>{
+    const steps=o.status==='preparing'?'<div class="progress-step done"></div><div class="progress-step active"></div><div class="progress-step"></div>':'<div class="progress-step done"></div><div class="progress-step done"></div><div class="progress-step active"></div>';
+    const bc=o.status==='preparing'?'badge-prep':'badge-ready';
+    const bt=o.status==='preparing'?'සකසනවා':'රයිඩර් එනවා';
+    const ab=o.status==='preparing'?`<button class="abtn abtn-accent abtn-full" onclick="markReady(${o.id})" style="border-radius:10px;">📦 රයිඩර් කැඳවන්න</button>`:`<button class="abtn abtn-outline abtn-full" style="border-radius:10px;" disabled>⏳ රයිඩර් ඒමට</button>`;
+    html+=`<div class="order-card"><div class="order-card-top"><div><div class="order-id">#ORD-${o.id}</div><div class="order-time">${o.time}</div></div><span class="abadge ${bc}">${bt}</span></div><div class="order-customer">👤 ${o.customer} &nbsp;•&nbsp; <span class="order-amount">රු. ${o.total}</span></div><div class="progress-bar">${steps}</div>${ab}</div>`;
+  });
+  ['dashOrders','ordersArea'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html;});
+}
+
+function acceptOrd(id){const o=appState.orders.find(o=>o.id===id);if(o){o.status='preparing';saveApp();renderOrders();updateStats();}}
+function rejectOrd(id){appState.orders=appState.orders.filter(o=>o.id!==id);saveApp();renderOrders();updateStats();}
+function markReady(id){const o=appState.orders.find(o=>o.id===id);if(o){o.status='ready';saveApp();renderOrders();}}
+
+function updateStats(){
+  const done=appState.orders.filter(o=>o.status!=='new');
+  const earn=done.reduce((s,o)=>s+o.total,0);
+  const comm=Math.round(earn*0.1);
+  [['st-orders',done.length,''],['st-earn','රු. '+earn.toLocaleString(),'money'],['st-comm','රු. '+comm.toLocaleString(),'warn'],['st-prods',appState.products.length,'']].forEach(([id,val,cls])=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.textContent=val;
+    const isZero=(val===0||val==='රු. 0');
+    el.className='stat-value'+(cls?' '+cls:'')+(isZero?' zero':'');
+  });
+  ['e-today','e-week','e-month'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='රු. '+earn.toLocaleString();el.className='stat-value money'+(earn===0?' zero':'');}});
+  const ec=document.getElementById('e-comm');if(ec)ec.textContent='රු. '+comm.toLocaleString();
+}
+
+function renderChat(){
+  const area=document.getElementById('chatArea');
+  const active=appState.orders.filter(o=>o.status!=='new');
+  if(!active.length){area.innerHTML='<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">Chat නොමැත</div><div class="empty-sub">ඇණවුම් ආ පසු Chat ආරම්භ</div></div>';return;}
+  area.innerHTML='<div class="chat-list">'+active.map(o=>`<div class="chat-box"><div class="chat-header-bar"><div class="chat-avatar">👤</div><div><div class="chat-user-name">${o.customer}</div><div class="chat-user-sub online">● Online • #ORD-${o.id}</div></div></div><div class="chat-messages" id="cm-${o.id}"><div class="bubble bubble-in">ඇණවුම දෑමි.<div class="bubble-time">${o.time}</div></div></div><div class="chat-input-row"><input class="chat-input" id="ci-${o.id}" placeholder="Message..." onkeypress="if(event.key==='Enter')sendMsg(${o.id})"><button class="send-btn" onclick="sendMsg(${o.id})">➤</button></div></div>`).join('')+'</div>';
+}
+
+function sendMsg(orderId){
+  const inp=document.getElementById('ci-'+orderId);
+  const msgs=document.getElementById('cm-'+orderId);
+  if(!inp||!inp.value.trim()) return;
+  const now=new Date();
+  const t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const b=document.createElement('div');b.className='bubble bubble-out';
+  b.innerHTML=inp.value+'<div class="bubble-time">'+t+'</div>';
+  msgs.appendChild(b);inp.value='';msgs.scrollTop=msgs.scrollHeight;
+}
+
+function renderRiders(){
+  const riders=[{name:'නිමල් සිල්වා',status:'ලබාගත හැකි',dist:'1.2 km',rating:'4.8',busy:false},{name:'කසුන් ජයසේකර',status:'Delivery ගෙන',dist:'2.8 km',rating:'4.6',busy:true},{name:'රොෂාන් ප්‍රේමදාස',status:'ලබාගත හැකි',dist:'0.7 km',rating:'4.9',busy:false}];
+  document.getElementById('ridersArea').innerHTML='<div class="rider-grid">'+riders.map(r=>`<div class="rider-card"><div class="rider-avatar">🏍️</div><div class="rider-info"><div class="rider-name">${r.name}</div><div class="rider-status ${r.busy?'busy':''}">● ${r.status}</div><div class="rider-dist">${r.dist} • ★ ${r.rating}</div></div><div class="rider-actions"><button class="icon-btn call" onclick="alert('${r.name} ට Call...')">📞</button><button class="icon-btn msg" onclick="switchScreen('chat')">💬</button></div></div>`).join('')+'</div>';
+}
+
+function renderAll(){updateShopUI();renderProducts();renderOrders();updateStats();renderChat();renderRiders();}
+
+// ================================================================
+//  STARTUP
+// ================================================================
+(function(){
+  // Check existing session
+  const sess=sessionStorage.getItem('peSession');
+  if(sess){
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('appPage').classList.add('show');
+    initApp();
+  }
+  // Otherwise login page is shown by default
+})();
+</script>
+
+<!-- PWA Install Banner -->
+<div id="installBanner" style="display:none;opacity:0;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;background:#1C120A;border-radius:16px;padding:14px 18px;align-items:center;gap:14px;box-shadow:0 8px 32px rgba(0,0,0,0.4);max-width:380px;width:calc(100% - 32px);transition:opacity .3s;">
+  <div style="width:44px;height:44px;background:#C8531A;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🛵</div>
+  <div style="flex:1;">
+    <div style="color:white;font-weight:800;font-size:14px;">App Install කරන්න!</div>
+    <div style="color:rgba(255,255,255,0.55);font-size:12px;margin-top:2px;">Home Screen එකට Add කරගන්න</div>
+  </div>
+  <button onclick="installApp()" style="background:#C8531A;border:none;border-radius:10px;padding:9px 16px;color:white;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0;">Install</button>
+  <button onclick="hideInstallBanner()" style="background:rgba(255,255,255,0.1);border:none;border-radius:8px;padding:9px 10px;color:rgba(255,255,255,0.6);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0;">✕</button>
+</div>
+
+<!-- Update Banner -->
+<div id="updateBanner" style="display:none;opacity:0;position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;background:#2B7A4B;border-radius:14px;padding:12px 18px;align-items:center;gap:12px;box-shadow:0 4px 20px rgba(0,0,0,0.3);max-width:340px;width:calc(100% - 32px);transition:opacity .3s;">
+  <div style="color:white;font-size:13px;font-weight:700;flex:1;">🔄 නව update ලැබී ඇත!</div>
+  <button onclick="applyUpdate()" style="background:white;border:none;border-radius:8px;padding:7px 14px;color:#2B7A4B;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;">Update</button>
+</div>
+
+<script>
+// ============================================================
+//  PWA — Service Worker Registration + Install Prompt
+// ============================================================
+let deferredPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => {
+        console.log('[PWA] Service Worker registered:', reg.scope);
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdateBanner();
+            }
+          });
+        });
+      })
+      .catch(err => console.log('[PWA] SW registration failed:', err));
+  });
+}
+
+// Install prompt (Android / Desktop Chrome)
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+window.addEventListener('appinstalled', () => {
+  hideInstallBanner();
+  deferredPrompt = null;
+  console.log('[PWA] App installed successfully!');
+});
+
+function showInstallBanner() {
+  const banner = document.getElementById('installBanner');
+  if (banner) { banner.style.display = 'flex'; setTimeout(() => banner.style.opacity='1', 50); }
+}
+
+function hideInstallBanner() {
+  const banner = document.getElementById('installBanner');
+  if (banner) { banner.style.opacity='0'; setTimeout(() => banner.style.display='none', 300); }
+}
+
+async function installApp() {
+  if (!deferredPrompt) {
+    // iOS instructions
+    alert('iPhone Install:\n\n1. Safari browser එක් මේ අට open කරන්න\n2. Share button (සයේකුේ වර්ගන්ත) එක් ඔබන්න\n3. "Add to Home Screen" එක් ඔබන්න\n4. "Add" එක් ඔබන්න — ඊවරයි!');
+    return;
+  }
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  console.log('[PWA] Install outcome:', outcome);
+  deferredPrompt = null;
+  hideInstallBanner();
+}
+
+function showUpdateBanner() {
+  const b = document.getElementById('updateBanner');
+  if (b) { b.style.display='flex'; setTimeout(()=>b.style.opacity='1',50); }
+}
+
+function applyUpdate() {
+  window.location.reload();
+}
+
+// Detect if already installed (standalone mode)
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+  console.log('[PWA] Running in standalone (installed) mode');
+  document.documentElement.classList.add('pwa-installed');
+}
+
+// Request notification permission when app loads
+async function requestNotifPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    const perm = await Notification.requestPermission();
+    console.log('[PWA] Notification permission:', perm);
+  }
+}
+window.addEventListener('load', () => setTimeout(requestNotifPermission, 3000));
+</script>
+</body>
+</html>
