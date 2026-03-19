@@ -1,0 +1,17 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.github.twa",
+    "sha256_cert_fingerprints": ["44:80:42:62:DD:36:24:77:D2:F3:67:1F:E3:E9:C2:C2:89:19:0D:93:4F:28:51:CF:A1:77:F6:F1:99:9B:9E:E0"]
+  }
+}]
+```
+
+### Step 3 — Save කරන්න
+**"Commit changes"** → **"Commit changes"** (green button)
+
+### Step 4 — Verify (5 min ඇතුළත)
+Browser එකෙන් මේ URL open කරන්න:
+```
+https://lakmisenani-hue.github.io/PE-SHOP/.well-known/assetlinks.json
